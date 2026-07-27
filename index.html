@@ -56,6 +56,7 @@
   --cat-fokus:#FF6A3D;
   --cat-ordnung:#1D7A8C;
   --cat-gewohnheiten:#8B4B8C;
+  --cat-gebet:#B8862E;
   --shadow:0 1px 2px rgba(18,22,28,.06), 0 20px 40px -24px rgba(18,22,28,.35);
   --font-display:'Archivo',system-ui,sans-serif;
   --font-body:'Karla',system-ui,sans-serif;
@@ -81,6 +82,7 @@
     --cat-fokus:#FF7C52;
     --cat-ordnung:#45C1D6;
     --cat-gewohnheiten:#CC8ACC;
+    --cat-gebet:#D9A64E;
     --shadow:0 1px 2px rgba(0,0,0,.4), 0 20px 40px -20px rgba(0,0,0,.6);
     color-scheme:dark;
   }
@@ -92,7 +94,7 @@
   --accent:#FF7C52; --accent-contrast:#161A21;
   --pitch:#52B085; --pitch-contrast:#0D1015;
   --danger:#E2685A;
-  --cat-schule:#7C9BEB; --cat-sport:#52B085; --cat-fokus:#FF7C52; --cat-ordnung:#45C1D6; --cat-gewohnheiten:#CC8ACC;
+  --cat-schule:#7C9BEB; --cat-sport:#52B085; --cat-fokus:#FF7C52; --cat-ordnung:#45C1D6; --cat-gewohnheiten:#CC8ACC; --cat-gebet:#D9A64E;
   --shadow:0 1px 2px rgba(0,0,0,.4), 0 20px 40px -20px rgba(0,0,0,.6);
   color-scheme:dark;
 }
@@ -103,7 +105,7 @@
   --accent:#FF6A3D; --accent-contrast:#FFFFFF;
   --pitch:#2E6F52; --pitch-contrast:#FFFFFF;
   --danger:#B23A2B;
-  --cat-schule:#3B5BA9; --cat-sport:#2E6F52; --cat-fokus:#FF6A3D; --cat-ordnung:#1D7A8C; --cat-gewohnheiten:#8B4B8C;
+  --cat-schule:#3B5BA9; --cat-sport:#2E6F52; --cat-fokus:#FF6A3D; --cat-ordnung:#1D7A8C; --cat-gewohnheiten:#8B4B8C; --cat-gebet:#B8862E;
   --shadow:0 1px 2px rgba(18,22,28,.06), 0 20px 40px -24px rgba(18,22,28,.35);
   color-scheme:light;
 }
@@ -220,6 +222,10 @@ h1,h2,h3,p{margin:0;}
 .screen-subtitle{
   font-size:.875rem;
   color:var(--ink-soft);
+}
+.hijri-date{
+  font-size:.75rem;
+  color:var(--ink-faint);
 }
 .section-label{
   font-size:.6875rem;
@@ -839,7 +845,8 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     { id: "sport", label: "Sport", icon: "ball" },
     { id: "fokus", label: "Fokus", icon: "aperture" },
     { id: "ordnung", label: "Ordnung", icon: "grid" },
-    { id: "gewohnheiten", label: "Gewohnheiten", icon: "loop" }
+    { id: "gewohnheiten", label: "Gewohnheiten", icon: "loop" },
+    { id: "gebet", label: "Gebet", icon: "crescent" }
   ];
   var CAT_BY_ID = {};
   CATEGORIES.forEach(function (c) { CAT_BY_ID[c.id] = c; });
@@ -849,7 +856,8 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     sport: ["20 Minuten draußen bewegen (Rad, Laufen, Ball)", "Techniktraining – wechselnde Übungen"],
     fokus: ["Fokus-Session für Hausaufgaben", "15 Minuten lesen"],
     ordnung: ["Schreibtisch aufräumen", "Zimmer aufräumen", "Schulsachen für die Woche sortieren"],
-    gewohnheiten: ["Bett machen", "Rechtzeitig ins Bett gehen", "Zähne putzen ohne Erinnerung"]
+    gewohnheiten: ["Bett machen", "Rechtzeitig ins Bett gehen", "Zähne putzen ohne Erinnerung", "10 Minuten Koran lesen"],
+    gebet: ["Fajr gebetet", "Dhuhr gebetet", "Asr gebetet", "Maghrib gebetet", "Isha gebetet"]
   };
 
   var WD_SHORT = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
@@ -868,6 +876,14 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
   }
   function humanDate(d) {
     return WD_LONG[(d.getDay() + 6) % 7] + ", " + d.getDate() + ". " + MONTHS[d.getMonth()];
+  }
+  function hijriDate(d) {
+    try {
+      var s = new Intl.DateTimeFormat("de-DE-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" }).format(d);
+      return s.replace(" AH", " n. H.");
+    } catch (e) {
+      return null;
+    }
   }
   function formatMinutes(total) {
     total = Math.round(total);
@@ -1067,6 +1083,11 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
           h("path", { key: 2, d: "M12.7 3.5l3 2.9-3.5 1.2" })
         ];
         break;
+      case "crescent":
+        kids = [
+          h("path", { key: 1, d: "M17.5 10.66A7.5 7.5 0 1 1 9.34 2.5 5.83 5.83 0 0 0 17.5 10.66z", fill: "currentColor", stroke: "none" })
+        ];
+        break;
       case "nav-today":
         kids = [
           h("circle", { key: 1, cx: 10, cy: 10, r: 7.1 }),
@@ -1230,10 +1251,13 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       if (!g.done) chime.playTick();
     }
 
+    var hijri = hijriDate(new Date());
+
     return h("div", { className: "screen" },
       h("div", { className: "screen-head" },
         h("h1", { className: "screen-title" }, "Heute"),
-        h("p", { className: "screen-subtitle" }, humanDate(new Date()))
+        h("p", { className: "screen-subtitle" }, humanDate(new Date())),
+        hijri ? h("p", { className: "hijri-date" }, hijri) : null
       ),
       h("div", { className: "progress-card" },
         h("div", { className: "progress-top" },
