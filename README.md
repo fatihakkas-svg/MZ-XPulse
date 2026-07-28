@@ -21,3 +21,7 @@ Das Projekt braucht keine Build-Konfiguration – `index.html` liegt im Root und
 3. App öffnet sich danach im Vollbild ohne Safari-Oberfläche
 
 Hinweis: Das ist ein Homescreen-Icon mit Vollbild-Ansicht (Progressive Web App), kein natives iOS-Homescreen-Widget – Apple erlaubt Widgets nur für native Apps bzw. Kurzbefehle.
+
+## Noten-App (`/noten`)
+
+Eigenständige zweite App im selben Repo, unabhängig von XPulse: Fächer anlegen, Noten (1–6) eintragen, Durchschnitt pro Fach und Gesamt-Zeugnisschnitt sehen. Gleicher Aufbau wie XPulse (eine `index.html`, React inline, `localStorage`, keine externen Requests), aber eigener Speicherbereich, eigenes Manifest und eigenes Homescreen-Icon unter `/noten/`.
