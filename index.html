@@ -1684,6 +1684,22 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       return function () { clearInterval(id); document.removeEventListener("visibilitychange", onVisible); };
     }, []);
 
+    var _p = useState(function () { return typeof document !== "undefined" && document.hidden; });
+    var appHidden = _p[0], setAppHidden = _p[1];
+    useEffect(function () {
+      function onVis() { setAppHidden(document.hidden); }
+      function onBlur() { setAppHidden(true); }
+      function onFocus() { setAppHidden(document.hidden); }
+      document.addEventListener("visibilitychange", onVis);
+      window.addEventListener("blur", onBlur);
+      window.addEventListener("focus", onFocus);
+      return function () {
+        document.removeEventListener("visibilitychange", onVis);
+        window.removeEventListener("blur", onBlur);
+        window.removeEventListener("focus", onFocus);
+      };
+    }, []);
+
     var streak = useMemo(function () { return computeStreak(state); }, [state.goals, state.history]);
 
     var screen;
@@ -1696,7 +1712,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       h("div", { className: "app-shell" },
         h("div", { className: "topbar" },
           h("div", { className: "wordmark" }, h("span", null, "X"), "PULSE"),
-          h("div", { className: "streak-badge" }, h("b", null, streak), h("small", null, "Serie"))
+          appHidden ? null : h("div", { className: "streak-badge" }, h("b", null, streak), h("small", null, "Serie"))
         ),
         screen,
         h("nav", { className: "bottomnav", "aria-label": "Bereiche" },
